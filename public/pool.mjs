@@ -2,6 +2,7 @@ const root = document.querySelector('#pool');
 const demo = root.dataset.mode === 'demo';
 const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 let selected;
+let activePick = 1;
 let requestId;
 let sampleNumber = 0;
 let closed = false;
@@ -45,7 +46,7 @@ function calendar() {
 function render() {
   root.innerHTML = '<div class="shell">' + banner + hero +
     '<div class="workspace"><section class="card" aria-labelledby="month"><h2 id="month">January 2027</h2>' +
-    '<p class="muted">Toronto time · AM before noon · PM from noon</p><div class="calendar">' +
+    '<p class="muted">Toronto time · AM before noon · PM from noon</p><div class="pick-controls"><button type="button" class="action secondary" id="pick-first" aria-pressed="true">1 · Choose first slot</button><button type="button" class="action secondary" id="pick-second" aria-pressed="false">2 · Choose second slot</button></div><p class="muted">Tap two calendar slots. Use the buttons above to edit either choice; tap its selected slot again to clear it.</p><div class="calendar">' +
     calendar() + '</div><p class="legend">✦ Expected due date. Any number of people can pick the same slot.</p></section>' +
     '<section class="card"><h2>Your two predictions</h2><section class="pool-rules" aria-labelledby="pool-rules-title"><h3 id="pool-rules-title">POOL RULES</h3><ul><li>💵 $5 gets you 2 slots!</li><li>📅 Choose the date you think baby Mahuvagara will be born.</li><li>🌞🌙 You MUST choose whether baby will arrive AM or PM</li><li>💸 All funds must be sent to Anju Foi!</li><li>Winner will donate all to the baby. There are no monetary prizes</li></ul></section>' +
     '<p class="muted" id="gift-status"></p><form id="prediction"><span class="selection" id="selection" role="status">First prediction: choose a calendar slot</span>' +
@@ -64,6 +65,30 @@ function render() {
     giftEnabled ? 'Interac e-Transfer instructions appear after you save both predictions.' :
     demo ? 'Try a sample pair. Gift collection is off in the demo.' : 'Gift collection is currently off. Save two predictions for free; no payment is due.';
   form.hidden = closed;
+  function refreshChoices() {
+    const second = {day:Number(form.elements.secondDay.value),period:form.elements.secondPeriod.value};
+    const complete = second.day && ['AM','PM'].includes(second.period);
+    const label = pick => pick ? 'January ' + pick.day + ' · ' + pick.period : 'Choose a calendar slot';
+    root.querySelector('#pick-first').textContent = '1 · ' + label(selected);
+    root.querySelector('#pick-second').textContent = '2 · ' + label(complete ? second : null);
+    root.querySelector('#pick-first').setAttribute('aria-pressed',String(activePick === 1));
+    root.querySelector('#pick-second').setAttribute('aria-pressed',String(activePick === 2));
+    root.querySelector('#selection').textContent = 'First: ' + label(selected) + ' | Second: ' + label(complete ? second : null);
+    for (const slot of root.querySelectorAll('.slot')) {
+      const matches = pick => pick && pick.day === Number(slot.dataset.day) && pick.period === slot.dataset.period;
+      const choices = [matches(selected) ? '1' : '',complete && matches(second) ? '2' : ''].filter(Boolean).join(',');
+      slot.dataset.choices = choices;
+      slot.setAttribute('aria-pressed',String(!!choices));
+      slot.setAttribute('aria-label','January ' + slot.dataset.day + ' ' + slot.dataset.period + (choices ? ' · Prediction ' + choices : ''));
+    }
+    submit.disabled = !selected || !complete || closed || !!submit.dataset.busy;
+  }
+  for (const [id,number] of [['#pick-first',1],['#pick-second',2]]) {
+    root.querySelector(id).addEventListener('click', () => {
+      if (submit.dataset.busy || closed) return;
+      activePick = number; refreshChoices();
+    });
+  }
   if (demo) {
     const sample = document.createElement('button');
     sample.type = 'button';
@@ -75,22 +100,30 @@ function render() {
       form.elements.name.value = 'Alex Taylor';
       form.elements.email.value = 'alex@example.com';
       form.elements.wishes.value = 'Wishing you a lifetime of love and laughter!';
+      refreshChoices();
     });
     form.insertBefore(sample,form.firstChild);
   }
   root.querySelector('.calendar').addEventListener('click', event => {
     const button = event.target.closest('.slot');
     if (!button || button.disabled || submit.dataset.busy) return;
-    root.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
-    button.setAttribute('aria-pressed','true');
-    selected = {day:Number(button.dataset.day),period:button.dataset.period};
+    const choice = {day:Number(button.dataset.day),period:button.dataset.period};
+    if (activePick === 1) {
+      selected = selected?.day === choice.day && selected.period === choice.period ? undefined : choice;
+      if (selected) activePick = 2;
+    } else {
+      const same = Number(form.elements.secondDay.value) === choice.day && form.elements.secondPeriod.value === choice.period;
+      form.elements.secondDay.value = same ? '' : String(choice.day);
+      form.elements.secondPeriod.value = same ? '' : choice.period;
+    }
     requestId = undefined;
-    root.querySelector('#selection').textContent = 'First prediction: January ' + selected.day + ' · ' + selected.period;
+    form.hidden = false;
     receipt.hidden = true;
     error.textContent = '';
-    submit.disabled = false;
+    refreshChoices();
   });
-  form.addEventListener('input', () => { requestId = undefined; });
+  form.addEventListener('input', () => { requestId = undefined; refreshChoices(); });
+  refreshChoices();
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!selected || submit.dataset.busy) return;
@@ -150,7 +183,7 @@ function render() {
     } finally {
       fields.forEach(field => { field.disabled = false; });
       delete submit.dataset.busy;
-      submit.disabled = false;
+      refreshChoices();
     }
   });
 }

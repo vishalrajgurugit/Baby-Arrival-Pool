@@ -29,8 +29,9 @@ test('standalone demo renders 62 slots and saves repeat predictions without cont
   const submit = node();
   const selection = node();
   const nodes = {'form':form,'#receipt':receipt,'.calendar':calendar,'#submit':submit,
-    '#selection':selection,'#form-error':node(),'#gift-status':node()};
+    '#pick-first':node(),'#pick-second':node(),'#selection':selection,'#form-error':node(),'#gift-status':node()};
   root.querySelector = selector => nodes[selector];
+  root.querySelectorAll = () => [];
   const document = {querySelector: () => root, createElement: tag => ({...node(),tag})};
   const FormData = function (form) {
     return Object.entries(form.elements).map(([key,value]) => [key,value.value]);

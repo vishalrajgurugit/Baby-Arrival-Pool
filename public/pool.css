@@ -62,3 +62,9 @@
 .pool-rules ul { list-style:none; margin:0; padding:0; }
 .pool-rules li { margin:.65rem 0; line-height:1.6; overflow-wrap:anywhere; }
 .pool-rules li:last-child { margin-bottom:0; }
+
+.pick-controls { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
+.pick-controls button { flex:1 1 170px; min-height:48px; white-space:normal; }
+.pick-controls button[aria-pressed="true"] { outline:2px solid #80baff; outline-offset:2px; }
+.slot { position:relative; }
+.slot[data-choices]:not([data-choices=""])::after { content:attr(data-choices); position:absolute; top:0; right:2px; font-size:10px; font-weight:700; line-height:1; }
