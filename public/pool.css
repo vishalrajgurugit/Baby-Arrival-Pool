@@ -56,3 +56,9 @@
 
 .field select { width:100%; min-height:44px; padding:12px; border:1px solid #45658a; border-radius:10px; background:#0b1c32; color:#edf5ff; font:inherit; font-size:16px; }
 .field select:focus-visible { outline:2px solid #80baff; outline-offset:2px; }
+
+.pool-rules { margin:1rem 0; padding:1rem; border:1px solid #45658a; border-radius:12px; background:#0b1c32; }
+.pool-rules h3 { margin:0 0 .75rem; font-size:1rem; }
+.pool-rules ul { list-style:none; margin:0; padding:0; }
+.pool-rules li { margin:.65rem 0; line-height:1.6; overflow-wrap:anywhere; }
+.pool-rules li:last-child { margin-bottom:0; }

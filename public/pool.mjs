@@ -47,7 +47,7 @@ function render() {
     '<div class="workspace"><section class="card" aria-labelledby="month"><h2 id="month">January 2027</h2>' +
     '<p class="muted">Toronto time · AM before noon · PM from noon</p><div class="calendar">' +
     calendar() + '</div><p class="legend">✦ Expected due date. Any number of people can pick the same slot.</p></section>' +
-    '<section class="card"><h2>Your two predictions</h2><p class="muted">$5 CAD for two predictions when gift collection is open. All gifts go to the baby. There are no monetary prizes.</p>' +
+    '<section class="card"><h2>Your two predictions</h2><section class="pool-rules" aria-labelledby="pool-rules-title"><h3 id="pool-rules-title">POOL RULES</h3><ul><li>💵 $5 gets you 2 slots!</li><li>📅 Choose the date you think baby Mahuvagara will be born.</li><li>🌞🌙 You MUST choose whether baby will arrive AM or PM</li><li>💸 All funds must be sent to Anju Foi!</li><li>Winner will donate all to the baby. There are no monetary prizes</li></ul></section>' +
     '<p class="muted" id="gift-status"></p><form id="prediction"><span class="selection" id="selection" role="status">First prediction: choose a calendar slot</span>' +
     '<label class="field">Second prediction: January date<select name="secondDay" required><option value="">Choose a date</option>' + Array.from({length:31},(_,i) => '<option value="' + (i+1) + '">January ' + (i+1) + ', 2027</option>').join('') + '</select></label>' +
     '<label class="field">Second prediction: time<select name="secondPeriod" required><option value="">Choose AM or PM</option><option>AM</option><option>PM</option></select></label><p class="muted">Both choices share one reference and one $5 gift when collection is open. You may choose the same slot twice.</p>' +
